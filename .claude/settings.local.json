@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(flutter pub get:*)",
+      "Bash(flutter analyze:*)",
+      "Bash(flutter build:*)",
+      "Bash(flutter devices:*)",
+      "Bash(flutter emulators:*)",
+      "Bash(timeout:*)",
+      "Bash(ping:*)",
+      "Bash(flutter run:*)",
+      "Bash(del \"\\\\?\\\\D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul\")",
+      "Bash(cmd.exe /c \"del \\\\?\\\\D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul\")",
+      "Bash(powershell.exe -Command \"Remove-Item -LiteralPath ''\\\\?\\\\D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul'' -Force\")",
+      "Bash(powershell.exe -Command \"Remove-Item -Path ''D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul'' -Force -ErrorAction SilentlyContinue; if \\(Test-Path ''D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul''\\) { Write-Host ''Still exists'' } else { Write-Host ''Deleted'' }\")",
+      "Bash(git add:*)"
+    ]
+  }
+}
