@@ -12,6 +12,11 @@ class Mirror extends PositionComponent with TapCallbacks, HasGameReference<Laser
   final bool rotatable;
   double rotationAngle = 0;
 
+  // Hint highlighting
+  bool isHighlighted = false;
+  double _highlightTimer = 0;
+  final double _highlightDuration = 3.0; // 3 seconds
+
   Mirror({
     required this.gridX,
     required this.gridY,
@@ -22,12 +27,34 @@ class Mirror extends PositionComponent with TapCallbacks, HasGameReference<Laser
           priority: 8,
         );
 
+  void startHighlight() {
+    isHighlighted = true;
+    _highlightTimer = 0;
+  }
+
+  void stopHighlight() {
+    isHighlighted = false;
+    _highlightTimer = 0;
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (isHighlighted) {
+      _highlightTimer += dt;
+      if (_highlightTimer >= _highlightDuration) {
+        isHighlighted = false;
+        _highlightTimer = 0;
+      }
+    }
+  }
+
   @override
   Future<void> onLoad() async {
     await super.onLoad();
     position = Vector2(
-      gridX * GameConstants.cellSize + GameConstants.cellSize / 2,
-      gridY * GameConstants.cellSize + GameConstants.cellSize / 2,
+      gridX * GameConstants.cellSize + GameConstants.cellSize / 2 + LaserGame.edgePadding,
+      gridY * GameConstants.cellSize + GameConstants.cellSize / 2 + LaserGame.edgePadding,
     );
     anchor = Anchor.center;
     rotationAngle = type == MirrorType.forward ? -math.pi / 4 : math.pi / 4;
@@ -37,6 +64,26 @@ class Mirror extends PositionComponent with TapCallbacks, HasGameReference<Laser
   void render(Canvas canvas) {
     final centerX = size.x / 2;
     final centerY = size.y / 2;
+
+    // Hint highlight effect (blinking yellow glow)
+    if (isHighlighted) {
+      // Pulsing effect using sin wave
+      final pulse = (math.sin(_highlightTimer * 6) + 1) / 2; // 0 to 1, 3 cycles per second
+      final glowAlpha = 0.3 + pulse * 0.5; // 0.3 to 0.8
+
+      // Outer glow
+      final glowPaint = Paint()
+        ..color = const Color(0xFFFFEB3B).withValues(alpha: glowAlpha)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      canvas.drawCircle(Offset(centerX, centerY), size.x * 0.5, glowPaint);
+
+      // Inner highlight ring
+      final ringPaint = Paint()
+        ..color = const Color(0xFFFFEB3B).withValues(alpha: glowAlpha + 0.2)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3;
+      canvas.drawCircle(Offset(centerX, centerY), size.x * 0.42, ringPaint);
+    }
 
     // 거울 배경 (회전 가능하면 파란색, 아니면 회색)
     if (rotatable) {
@@ -103,8 +150,11 @@ class Mirror extends PositionComponent with TapCallbacks, HasGameReference<Laser
 
   @override
   void onTapDown(TapDownEvent event) {
-    if (rotatable && !game.isProcessing) {
+    // 실시간 모드에서는 레이저 발사 중에도 회전 가능
+    if (rotatable) {
       rotate();
+      // 실시간 경로 업데이트 트리거
+      game.onMirrorRotated();
     }
   }
 

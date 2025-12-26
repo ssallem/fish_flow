@@ -1,6 +1,7 @@
 import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import '../models/level.dart';
+import '../services/sound_service.dart';
 import '../utils/constants.dart';
 import 'components/laser.dart';
 import 'components/laser_beam.dart';
@@ -22,15 +23,35 @@ class LaserGame extends FlameGame {
   bool isProcessing = false;
   GameResult result = GameResult.none;
 
+  // 실시간 레이저 추적
+  Laser? _activeLaser;
+  LaserBeam? _activeBeam;
+
   final VoidCallback? onLevelComplete;
   final VoidCallback? onLevelFailed;
   final Function(int, int)? onProgressUpdate;
+  final VoidCallback? onMirrorRotatedCallback;
+
+  // Slow laser item effect
+  bool slowLaserActive = false;
+
+  // 실시간 모드 레벨 (레이저 이동 중 거울 조작 가능)
+  // Active when slow laser item is used OR specific slow-laser levels
+  bool get isRealtimeLevel => slowLaserActive || _isSlowLaserLevel();
+
+  bool _isSlowLaserLevel() {
+    // Chapters 8+ have slow laser stages (stages 5-10)
+    final chapter = (currentLevel.id - 1) ~/ 10 + 1;
+    final stage = (currentLevel.id - 1) % 10 + 1;
+    return chapter >= 8 && stage >= 5;
+  }
 
   LaserGame({
     required this.currentLevel,
     this.onLevelComplete,
     this.onLevelFailed,
     this.onProgressUpdate,
+    this.onMirrorRotatedCallback,
   });
 
   @override
@@ -105,6 +126,9 @@ class LaserGame extends FlameGame {
   void fireLaser(Laser laser) {
     if (isProcessing || laser.hasFired) return;
 
+    // Play laser fire sound
+    SoundService().playLaserFire();
+
     isProcessing = true;
     laser.hasFired = true;
     laser.isActive = true;
@@ -117,29 +141,95 @@ class LaserGame extends FlameGame {
       laser.laserColor,
     );
 
-    // 레이저 빔 생성
+    // 레이저 빔 생성 (실시간 모드 여부 전달)
     final beam = LaserBeam(
       path: path.points,
       color: laser.laserColor.color,
+      realtimeMode: isRealtimeLevel,
     );
     beams.add(beam);
     add(beam);
 
-    // 결과 처리
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (path.hitLaser) {
-        // 다른 레이저에 맞음 - 실패!
+    // 실시간 모드면 활성 레이저/빔 추적
+    if (isRealtimeLevel) {
+      _activeLaser = laser;
+      _activeBeam = beam;
+    }
+
+    // Result processing (longer delay for slower laser)
+    // Normal: 1500ms (was 500ms), Realtime: 4000ms (was 1500ms)
+    final delay = isRealtimeLevel ? 4000 : 1500;
+    Future.delayed(Duration(milliseconds: delay), () {
+      _processLaserResult(laser, beam);
+    });
+  }
+
+  // 레이저 결과 처리
+  void _processLaserResult(Laser laser, LaserBeam beam) {
+    final soundService = SoundService();
+
+    // 최종 경로로 재계산
+    final path = _calculateLaserPath(
+      laser.gridX,
+      laser.gridY,
+      laser.direction,
+      laser.laserColor,
+    );
+
+    if (path.hitLaser) {
+      soundService.playLaserMiss();
+      result = GameResult.failure;
+      onLevelFailed?.call();
+    } else if (path.hitTarget != null) {
+      soundService.playLaserHit();
+      path.hitTarget!.hit();
+      _updateProgress();
+      _checkWinCondition();
+    } else {
+      // 타겟에 도달 못함
+      soundService.playLaserMiss();
+      if (lasers.every((l) => l.hasFired)) {
         result = GameResult.failure;
         onLevelFailed?.call();
-      } else if (path.hitTarget != null) {
-        // 타겟에 맞음
-        path.hitTarget!.hit();
-        _updateProgress();
-        _checkWinCondition();
       }
+    }
 
-      isProcessing = false;
-    });
+    _activeLaser = null;
+    _activeBeam = null;
+    isProcessing = false;
+  }
+
+  // 거울 회전 시 호출 (moves count 업데이트 및 실시간 경로 업데이트)
+  void onMirrorRotated() {
+    // Play mirror rotate sound
+    SoundService().playMirrorRotate();
+
+    // 항상 moves count 업데이트
+    onMirrorRotatedCallback?.call();
+
+    // 실시간 모드에서만 경로 재계산
+    if (!isRealtimeLevel || _activeLaser == null || _activeBeam == null) return;
+
+    // 경로 재계산
+    final newPath = _calculateLaserPath(
+      _activeLaser!.gridX,
+      _activeLaser!.gridY,
+      _activeLaser!.direction,
+      _activeLaser!.laserColor,
+    );
+
+    // 빔 경로 업데이트
+    _activeBeam!.updatePath(newPath.points);
+  }
+
+  /// Highlight a mirror for hint display
+  void highlightMirror(int x, int y) {
+    for (final mirror in mirrors) {
+      if (mirror.gridX == x && mirror.gridY == y) {
+        mirror.startHighlight();
+        break;
+      }
+    }
   }
 
   void _checkWinCondition() {
@@ -225,8 +315,8 @@ class LaserGame extends FlameGame {
 
   Vector2 _gridToCenter(int gx, int gy) {
     return Vector2(
-      gx * GameConstants.cellSize + GameConstants.cellSize / 2,
-      gy * GameConstants.cellSize + GameConstants.cellSize / 2,
+      gx * GameConstants.cellSize + GameConstants.cellSize / 2 + edgePadding,
+      gy * GameConstants.cellSize + GameConstants.cellSize / 2 + edgePadding,
     );
   }
 
@@ -247,9 +337,12 @@ class LaserGame extends FlameGame {
     _loadLevel();
   }
 
+  // Add padding for edge components to be fully visible
+  static const double edgePadding = 8.0;
+
   Vector2 get gameSize => Vector2(
-        currentLevel.width * GameConstants.cellSize,
-        currentLevel.height * GameConstants.cellSize,
+        currentLevel.width * GameConstants.cellSize + edgePadding * 2,
+        currentLevel.height * GameConstants.cellSize + edgePadding * 2,
       );
 }
 

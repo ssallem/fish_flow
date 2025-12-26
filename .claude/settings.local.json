@@ -13,7 +13,25 @@
       "Bash(cmd.exe /c \"del \\\\?\\\\D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul\")",
       "Bash(powershell.exe -Command \"Remove-Item -LiteralPath ''\\\\?\\\\D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul'' -Force\")",
       "Bash(powershell.exe -Command \"Remove-Item -Path ''D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul'' -Force -ErrorAction SilentlyContinue; if \\(Test-Path ''D:\\\\Dev\\\\Flutter\\\\fish_flow\\\\nul''\\) { Write-Host ''Still exists'' } else { Write-Host ''Deleted'' }\")",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(echo:*)",
+      "Bash(dart run:*)",
+      "Bash(keytool:*)",
+      "Bash(where keytool:*)",
+      "Bash(dir /s /b \"C:\\\\Program Files\\\\Java\\\\*keytool.exe\")",
+      "Bash(\"C:\\\\Program Files\\\\Android\\\\Android Studio\\\\jbr\\\\bin\\\\keytool\":*)",
+      "Bash(flutter clean:*)",
+      "Bash(dir:*)",
+      "Bash(if not exist \"D:\\\\dev\\\\Flutter\\\\fish_flow\\\\assets\\\\audio\" mkdir \"D:\\\\dev\\\\Flutter\\\\fish_flow\\\\assets\\\\audio\")",
+      "WebSearch",
+      "WebFetch(domain:mixkit.co)",
+      "WebFetch(domain:pixabay.com)",
+      "WebFetch(domain:www.freesoundslibrary.com)",
+      "Bash(curl:*)",
+      "Bash(unzip:*)",
+      "Bash(flutter pub run:*)",
+      "Bash(if not exist \"D:\\\\dev\\\\Flutter\\\\fish_flow\\\\docs\" mkdir \"D:\\\\dev\\\\Flutter\\\\fish_flow\\\\docs\")",
+      "Bash(cat:*)"
     ]
   }
 }

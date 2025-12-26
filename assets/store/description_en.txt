@@ -1,0 +1,24 @@
+Guide lasers to targets using mirrors!
+
+Laser Escape is a brain-teasing puzzle game that challenges your logical thinking. Rotate mirrors to reflect laser beams and guide them to the correct targets.
+
+Key Features:
+- 100 challenging stages (10 chapters x 10 stages)
+- Expanding grids with multiple colored lasers
+- Intuitive tap-to-rotate mirror controls
+- Progressive difficulty with new mechanics each chapter
+- Star rating system to track your mastery
+- Offline play supported
+
+How to Play:
+1. Tap mirrors to rotate them 45 degrees
+2. Guide each laser to its matching colored target
+3. Complete the level when all lasers reach their targets
+4. Fewer moves = more stars!
+
+Chapter Progression:
+- Chapters 1-3: Learn the basics of reflection
+- Chapters 4-6: Navigate obstacles and complex paths
+- Chapters 7-10: Master-level challenges
+
+Challenge your brain with laser precision puzzles!

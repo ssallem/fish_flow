@@ -26,8 +26,8 @@ class Laser extends PositionComponent with TapCallbacks, HasGameReference<LaserG
   Future<void> onLoad() async {
     await super.onLoad();
     position = Vector2(
-      gridX * GameConstants.cellSize + GameConstants.cellSize / 2,
-      gridY * GameConstants.cellSize + GameConstants.cellSize / 2,
+      gridX * GameConstants.cellSize + GameConstants.cellSize / 2 + LaserGame.edgePadding,
+      gridY * GameConstants.cellSize + GameConstants.cellSize / 2 + LaserGame.edgePadding,
     );
     anchor = Anchor.center;
   }

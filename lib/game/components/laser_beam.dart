@@ -2,21 +2,33 @@ import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 
 class LaserBeam extends PositionComponent {
-  final List<Vector2> path;
+  List<Vector2> path;  // mutable로 변경
   final Color color;
   double progress = 0;
   bool isComplete = false;
 
+  // 실시간 모드: 경로가 업데이트될 수 있음
+  bool realtimeMode = false;
+
   LaserBeam({
     required this.path,
     required this.color,
+    this.realtimeMode = false,
   }) : super(priority: 5);
+
+  // 경로 업데이트 (실시간 모드)
+  void updatePath(List<Vector2> newPath) {
+    path = newPath;
+  }
 
   @override
   void update(double dt) {
     super.update(dt);
     if (!isComplete) {
-      progress += dt * 4; // 애니메이션 속도
+      // Slower laser speed for better visibility
+      // Normal mode: 1.5 (was 4.0), Realtime mode: 0.6 (was 1.3)
+      final speed = realtimeMode ? 0.6 : 1.5;
+      progress += dt * speed;
       if (progress >= 1) {
         progress = 1;
         isComplete = true;

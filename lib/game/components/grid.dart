@@ -1,6 +1,7 @@
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 import '../../utils/constants.dart';
+import '../laser_game.dart';
 
 class GameGrid extends PositionComponent {
   final int gridWidth;
@@ -14,6 +15,7 @@ class GameGrid extends PositionComponent {
             gridWidth * GameConstants.cellSize,
             gridHeight * GameConstants.cellSize,
           ),
+          position: Vector2(LaserGame.edgePadding, LaserGame.edgePadding),
           priority: -10,
         );
 

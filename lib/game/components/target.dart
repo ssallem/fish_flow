@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flame/components.dart';
 import 'package:flutter/material.dart';
 import '../../utils/constants.dart';
+import '../laser_game.dart';
 
 class Target extends PositionComponent {
   final int gridX;
@@ -23,8 +24,8 @@ class Target extends PositionComponent {
   Future<void> onLoad() async {
     await super.onLoad();
     position = Vector2(
-      gridX * GameConstants.cellSize + GameConstants.cellSize / 2,
-      gridY * GameConstants.cellSize + GameConstants.cellSize / 2,
+      gridX * GameConstants.cellSize + GameConstants.cellSize / 2 + LaserGame.edgePadding,
+      gridY * GameConstants.cellSize + GameConstants.cellSize / 2 + LaserGame.edgePadding,
     );
     anchor = Anchor.center;
   }

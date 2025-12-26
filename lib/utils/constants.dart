@@ -1,16 +1,19 @@
 import 'dart:ui';
 
 class GameConstants {
+  // Dev mode - set to true to unlock all chapters (disable for production)
+  static const bool devMode = true;
+
   // Grid settings
   static const int defaultGridWidth = 7;
   static const int defaultGridHeight = 7;
-  static const double cellSize = 52.0;
-  static const double cellPadding = 2.0;
+  static const double cellSize = 52.0; // Larger cells for better visibility
+  static const double cellPadding = 1.5;
 
   // Animation
-  static const double laserSpeed = 800.0; // pixels per second
-  static const double laserAnimationDuration = 0.08; // per cell
-  static const double mirrorRotationDuration = 0.2;
+  static const double laserSpeed = 400.0; // Slower laser (was 800.0)
+  static const double laserAnimationDuration = 0.15; // Slower per cell (was 0.08)
+  static const double mirrorRotationDuration = 0.25; // Slightly slower rotation
 
   // Colors
   static const Color gridBackgroundColor = Color(0xFF1A1A2E);
